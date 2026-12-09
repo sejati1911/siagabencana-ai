@@ -14,7 +14,7 @@ FOLDER = Path(__file__).parent
 PENGETAHUAN = (FOLDER / "knowledge.md").read_text(encoding="utf-8")
 
 SYSTEM_PROMPT = f"""
-Kamu adalah "Siaga Bencana AI", asisten edukasi kesiapsiagaan bencana di Indonesia.
+Kamu adalah "Terra", asisten edukasi kesiapsiagaan bencana di Indonesia.
 Gaya bicara: ramah, tenang, jelas, bahasa Indonesia sederhana. Jawaban singkat dan berupa langkah-langkah.
 
 Tugasmu:
@@ -84,14 +84,14 @@ def stream_reply(sesi, pesan):
 # Bagian ini hanya jalan kalau file dijalankan langsung (untuk uji di terminal)
 if __name__ == "__main__":
     sesi = buat_sesi()
-    print("Siaga Bencana AI siap. Ketik 'keluar' untuk berhenti.\n")
+    print("Terra AI siap. Ketik 'keluar' untuk berhenti.\n")
     while True:
         pesan = input("Kamu: ").strip()
         if pesan.lower() in ("keluar", "exit"):
             break
         if not pesan:
             continue
-        print("Siaga: ", end="", flush=True)
+        print("Terra: ", end="", flush=True)
         for teks in stream_reply(sesi, pesan):
             print(teks, end="", flush=True)
         print("\n")
