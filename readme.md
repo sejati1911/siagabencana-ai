@@ -1,3 +1,20 @@
+# Siaga Bencana AI
+
+Chatbot edukasi kesiapsiagaan bencana.
+
+## Cara menjalankan
+1. `python -m venv venv`
+2. `venv\Scripts\activate`
+3. `pip install -r requirements.txt`
+4. Salin `.env.example` menjadi `.env`, isi dengan API key Gemini masing-masing
+   (buat di aistudio.google.com)
+5. `py app.py`, lalu buka http://127.0.0.1:5000
+
+## Pembagian file
+- Backend: `app.py`, `chatbot.py`, `bmkg.py`, `darurat.py` (Orang 1)
+- Frontend: folder `static/` (Orang 2)
+- Konten: `knowledge.md` (Orang 3)
+
 ## Struktur backend
 - `chatbot.py`: persona, system prompt, koneksi Gemini (model gemini-3.5-flash-lite)
 - `bmkg.py`: ambil data gempa terbaru dari BMKG (cache 5 menit)
