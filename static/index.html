@@ -5,12 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terra AI</title>
 
-  <!-- Dari main: mengubah Markdown jadi HTML + membersihkannya agar aman -->
+  <!-- Tailwind CSS (cukup dimuat satu kali) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Palet earth tone TERRA + animasi "muncul" (hanya untuk tampilan).
+       Warna ini bisa dipakai sebagai class: bg-cream, text-forest, border-sage, dst. -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: "#2F5D3A",
+            sage: "#7FA67F",
+            cream: "#F6F1E7",
+            terracotta: "#C8694A",
+          },
+          keyframes: {
+            muncul: {
+              "0%": { opacity: "0", transform: "translateY(8px)" },
+              "100%": { opacity: "1", transform: "translateY(0)" },
+            },
+          },
+          animation: { muncul: "muncul .35s ease-out" },
+        },
+      },
+    };
+  </script>
+
+  <!-- Mengubah Markdown jadi HTML + membersihkannya agar aman -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-
-  <!-- Menghubungkan ke Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
   <style>
     /* Merapikan hasil Markdown di dalam bubble TERRA */
@@ -26,7 +50,7 @@
 </head>
 
 <!-- h-dvh + flex flex-col: halaman setinggi layar, isinya disusun dari atas ke bawah -->
-<body class="bg-[#F3F0E5] text-[#263B2E] h-dvh flex flex-col">
+<body class="bg-cream text-forest h-dvh flex flex-col">
 
     <!-- ========== AREA PERCAKAPAN ========== -->
     <!-- Tersembunyi (hidden) sampai pesan pertama dikirim -->
@@ -40,31 +64,54 @@
 
         <!-- Sambutan: hanya tampil sebelum percakapan dimulai -->
         <section id="sambutan" class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-bold tracking-wide text-[#244B38]">
+            <!-- Logo kecil. Kalau gambar tidak ketemu, otomatis disembunyikan -->
+            <img src="/static/Terra2.png" alt="TERRA"
+                 class="block mx-auto mb-3 w-16 h-16 rounded-full border-2 border-white object-cover shadow-md"
+                 onerror="this.style.display='none'">
+
+   
+            <!-- Judul dengan gradient: forest -> sage -> terracotta -->
+
+            <h1 class="text-4xl md:text-5xl font-bold tracking-wide pb-1
+                       bg-gradient-to-r from-forest via-sage to-terracotta
+                       bg-clip-text text-transparent">
                 TERRA
             </h1>
-            <p class="mt-3 text-base md:text-lg
-                    bg-gradient-to-r from-[#527A59] to-[#B66B3C]
-                    bg-clip-text text-transparent">
+            <p class="mt-3 max-w-md mx-auto text-base md:text-lg text-forest/70">
                 Siap membantu kamu bersiaga. Apa yang ingin kamu ketahui hari ini?
             </p>
         </section>
 
         <!-- Kolom input berbentuk pill -->
-        <div class="w-full max-w-3xl mx-auto flex items-center gap-2 bg-white border border-[#D8DFD2] rounded-full pl-6 pr-2 py-2 shadow-sm transition focus-within:border-[#527A59] focus-within:ring-2 focus-within:ring-[#527A59]/30">
+        <div class="w-full max-w-3xl mx-auto flex items-center gap-2 bg-white border border-sage/40 rounded-full pl-2 pr-2 py-2 shadow-lg shadow-forest/5 transition focus-within:border-sage focus-within:ring-4 focus-within:ring-sage/20">
+
+            <!-- Tombol + : chat baru (mereset percakapan dari awal) -->
+            <button
+                id="baru"
+                type="button"
+                aria-label="Chat baru"
+                title="Chat baru"
+                disabled
+                class="shrink-0 w-11 h-11 rounded-full grid place-items-center text-forest/70 transition hover:bg-sage/20 hover:text-forest active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent">
+                <!-- Ikon plus -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-5 h-5">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+            </button>
 
             <input
                 id="pesan"
                 type="text"
                 placeholder="Tanya TERRA..."
                 autocomplete="off"
-                class="flex-1 min-w-0 bg-transparent outline-none py-2 placeholder:text-gray-400"
+                class="flex-1 min-w-0 bg-transparent outline-none py-2 text-base text-forest placeholder:text-forest/40"
             >
 
             <button
                 id="kirim"
                 aria-label="Kirim pesan"
-                class="shrink-0 w-11 h-11 rounded-full bg-[#244B38] hover:bg-[#527A59] text-white grid place-items-center transition-colors">
+                class="shrink-0 w-11 h-11 rounded-full bg-forest hover:bg-terracotta active:scale-95 text-cream grid place-items-center transition">
                 <!-- Ikon panah ke atas -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -76,15 +123,18 @@
 
         </div>
 
-        <p class="mt-3 text-center text-xs bg-gradient-to-r from-[#294B38] to-[#98704D]
-                    bg-clip-text text-transparent">
-            TERRA adalah alat edukasi, bukan sumber peringatan dini resmi. Dalam keadaan darurat, segera hubungi 112.
+        <p class="mx-auto mt-3 max-w-xl text-center text-xs leading-relaxed text-forest/60">
+            TERRA adalah alat edukasi, bukan sumber peringatan dini resmi. Dalam keadaan darurat, segera hubungi
+            <span class="font-semibold text-terracotta">
+            <a href="https://callcenter112.semarangkota.go.id/" class="underline">112</a>
+            </span>
+
         </p>
 
     </div>
 
     <script>
-        const sessionId = crypto.randomUUID();
+        let sessionId = crypto.randomUUID();   // "let" (bukan "const") karena diganti saat chat baru
         const log = document.getElementById("log");
         const input = document.getElementById("pesan");
 
@@ -92,12 +142,38 @@
         const areaChat = document.getElementById("area-chat");
         const sambutan = document.getElementById("sambutan");
         const bagianBawah = document.getElementById("bagian-bawah");
+        const tombolBaru = document.getElementById("baru");   // tombol + (chat baru)
 
         // Mengubah tampilan dari "layar sambutan" ke "mode percakapan"
         function mulaiPercakapan() {
             areaChat.classList.remove("hidden");                      // munculkan area chat
             sambutan.classList.add("hidden");                         // sembunyikan sambutan
             bagianBawah.classList.remove("flex-1", "justify-center"); // input turun ke bawah
+            tombolBaru.disabled = false;                              // tombol + boleh diklik
+        }
+
+        // Kebalikan dari mulaiPercakapan(): mereset percakapan dari awal
+        function chatBaru() {
+            // Belum ada percakapan -> tidak ada yang perlu direset
+            if (areaChat.classList.contains("hidden")) return;
+
+            // Minta backend menghapus ingatan chat lama (endpoint /api/reset sudah ada di app.py)
+            fetch("/api/reset", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId }),
+            }).catch(() => {});   // kalau gagal tidak masalah, sesi lama tidak dipakai lagi
+
+            sessionId = crypto.randomUUID();                       // chat baru = session_id baru
+
+            log.innerHTML = "";                                    // hapus semua bubble
+            areaChat.classList.add("hidden");                      // sembunyikan area chat
+            sambutan.classList.remove("hidden");                   // munculkan sambutan lagi
+            bagianBawah.classList.add("flex-1", "justify-center"); // input kembali ke tengah
+            tombolBaru.disabled = true;                            // belum ada percakapan lagi
+
+            input.value = "";
+            input.focus();
         }
 
         // Menggulir area chat ke pesan paling bawah
@@ -119,22 +195,22 @@
             avatar.src = pengirim === "user" ? "User.png" : "Terra.png";
             avatar.alt = pengirim === "user" ? "Kamu" : "TERRA";
             avatar.className =
-                "w-10 h-10 shrink-0 rounded-full object-cover bg-[#E3E7DC] border-2 border-white shadow";
+                "w-10 h-10 shrink-0 rounded-full object-cover bg-sage/30 border-2 border-white shadow";
 
             const bubble = document.createElement("div");
 
             if (pengirim === "user") {
                 // Pengguna: kanan, hijau tua
-                baris.className = "self-end flex flex-row-reverse items-end gap-2 max-w-[90%] md:max-w-[80%]";
+                baris.className = "animate-muncul self-end flex flex-row-reverse items-end gap-2.5 max-w-[90%] md:max-w-[80%]";
                 bubble.className =
-                    "min-w-0 bg-[#244B38] text-white px-4 py-3 rounded-2xl rounded-br-md " +
+                    "min-w-0 bg-forest text-cream px-4 py-2.5 rounded-2xl rounded-br-sm text-[0.95rem] shadow-sm " +
                     "whitespace-pre-wrap break-words leading-relaxed";
             } else {
                 // TERRA: kiri, putih
-                baris.className = "self-start flex items-end gap-2 max-w-[90%] md:max-w-[80%]";
+                baris.className = "animate-muncul self-start flex items-end gap-2.5 max-w-[90%] md:max-w-[80%]";
                 bubble.className =
-                    "isi-md min-w-0 bg-white border border-[#E3E7DC] px-4 py-3 rounded-2xl rounded-bl-md " +
-                    "break-words leading-relaxed shadow-sm";
+                    "isi-md min-w-0 bg-white border border-sage/30 text-forest px-4 py-2.5 rounded-2xl rounded-bl-sm " +
+                    "text-[0.95rem] break-words leading-relaxed shadow-sm";
             }
 
             bubble.textContent = teks;
@@ -197,6 +273,7 @@
         }
 
         document.getElementById("kirim").onclick = kirim;
+        tombolBaru.onclick = chatBaru;
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") kirim(); });
     </script>
 
