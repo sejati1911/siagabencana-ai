@@ -4,111 +4,120 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terra AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
   <style>
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    max-width: 640px;
-    margin: 2rem auto;
-    padding: 0 12px;
-    color: #222;
-  }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 12px;
+      color: #222;
+    }
 
-  /* kotak tempat semua percakapan tampil */
-  #log {
-    border: 1px solid #ddd;
-    border-radius: 16px;
-    background: #fafafa;
-    padding: 16px;
-    height: 60vh;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+    /* kotak tempat semua percakapan tampil */
+    #log {
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      background: #fafafa;
+      padding: 16px;
+      height: 60vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-  /* satu baris pesan = avatar + bubble */
-  .baris {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    max-width: 85%;
-  }
-  .baris.user { align-self: flex-end;   flex-direction: row-reverse; }
-  .baris.bot  { align-self: flex-start; }
+    /* satu baris pesan = avatar + bubble */
+    .baris {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 85%;
+    }
+    .baris.user { align-self: flex-end;   flex-direction: row-reverse; }
+    .baris.bot  { align-self: flex-start; }
 
-  /* avatar */
-  .avatar {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #e8e8e8;
-    border: 2px solid #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-  }
+    /* avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e8e8e8;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
 
-  /* bubble */
-  .bubble {
-    padding: 10px 14px;
-    border-radius: 18px;
-    line-height: 1.5;
-    font-size: 0.95rem;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  }
-  .baris.user .bubble { background: #DCF8C6; border-bottom-right-radius: 4px; }
-  .baris.bot  .bubble { background: #fff; border: 1px solid #eee; border-bottom-left-radius: 4px; }
+    /* bubble */
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .baris.user .bubble { background: #DCF8C6; border-bottom-right-radius: 4px; }
+    .baris.bot  .bubble { background: #fff; border: 1px solid #eee; border-bottom-left-radius: 4px; }
 
-  /* bar input */
-  .input-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    padding: 6px 6px 6px 16px;
-    background: #fff;
-    border: 1px solid #e3e3e3;
-    border-radius: 14px;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  .input-bar:focus-within {
-    border-color: #9ccf86;
-    box-shadow: 0 0 0 3px rgba(156, 207, 134, 0.25);
-  }
+    /* rapikan hasil Markdown di dalam bubble */
+    .bubble > :first-child { margin-top: 0; }
+    .bubble > :last-child  { margin-bottom: 0; }
+    .bubble p  { margin: 0 0 8px; }
+    .bubble ul, .bubble ol { margin: 4px 0 8px; padding-left: 22px; }
+    .bubble li { margin-bottom: 4px; }
+    .bubble strong { font-weight: 700; }
 
-  #pesan {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font: inherit;
-    font-size: .95rem;
-    color: #222;
-    padding: 8px 0;
-  }
-  #pesan::placeholder { color: #a0a0a0; }
+    /* bar input */
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 6px 6px 6px 16px;
+      background: #fff;
+      border: 1px solid #e3e3e3;
+      border-radius: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .input-bar:focus-within {
+      border-color: #9ccf86;
+      box-shadow: 0 0 0 3px rgba(156, 207, 134, 0.25);
+    }
 
-  #kirim {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    border-radius: 10px;
-    padding: 9px 14px;
-    background: #DCF8C6;
-    color: #2f6b3a;
-    font: inherit;
-    font-size: .9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .2s, transform .1s;
-  }
-  #kirim:hover  { background: #c9efae; }
-  #kirim:active { transform: scale(.96); }
-  #kirim svg    { transition: transform .2s; }
-  #kirim:hover svg { transform: translateX(2px); }
+    #pesan {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font: inherit;
+      font-size: .95rem;
+      color: #222;
+      padding: 8px 0;
+    }
+    #pesan::placeholder { color: #a0a0a0; }
+
+    #kirim {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: #DCF8C6;
+      color: #2f6b3a;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    #kirim:hover  { background: #c9efae; }
+    #kirim:active { transform: scale(.96); }
+    #kirim svg    { transition: transform .2s; }
+    #kirim:hover svg { transform: translateX(2px); }
   </style>
 </head>
 <body>
@@ -166,10 +175,13 @@
       // baca jawaban sepotong demi sepotong (streaming)
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      let teksLengkap = "";   // menampung seluruh jawaban yang sudah datang
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        botEl.textContent += decoder.decode(value, { stream: true });
+        teksLengkap += decoder.decode(value, { stream: true });
+        // ubah Markdown menjadi HTML (tebal, poin), lalu bersihkan agar aman
+        botEl.innerHTML = DOMPurify.sanitize(marked.parse(teksLengkap, { breaks: true }));
         log.scrollTop = log.scrollHeight;
       }
     }
