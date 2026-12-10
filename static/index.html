@@ -1,49 +1,172 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Tes Siaga Bencana AI</title>
-  <style>
-    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; }
-    #log { white-space: pre-wrap; border: 1px solid #ccc; padding: 1rem; min-height: 200px; }
-    #pesan { width: 75%; padding: .4rem; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERRA - Siaga Bencana AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
 </head>
-<body>
-  <h3>Tes Backend Siaga Bencana AI</h3>
-  <div id="log"></div>
-  <p><input id="pesan" placeholder="Tulis pesan..."> <button id="kirim">Kirim</button></p>
 
-  <script>
-    const sessionId = crypto.randomUUID();
-    const log = document.getElementById("log");
-    const input = document.getElementById("pesan");
+<!-- h-dvh + flex flex-col: halaman setinggi layar, isinya disusun dari atas ke bawah -->
+<body class="bg-[#F3F0E5] text-[#263B2E] h-dvh flex flex-col">
 
-    async function kirim() {
-      const pesan = input.value.trim();
-      if (!pesan) return;
-      input.value = "";
-      log.textContent += "Kamu: " + pesan + "\nSiaga: ";
+    <!-- ========== AREA PERCAKAPAN ========== -->
+    <!-- Tersembunyi (hidden) sampai pesan pertama dikirim -->
+    <main id="area-chat" class="hidden flex-1 overflow-y-auto">
+        <div id="log" class="max-w-3xl mx-auto px-4 py-8 flex flex-col gap-5"></div>
+    </main>
 
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId, message: pesan }),
-      });
+    <!-- ========== BAGIAN BAWAH: SAMBUTAN + INPUT ========== -->
+    <!-- Awalnya flex-1 + justify-center supaya sambutan & input ada di tengah layar -->
+    <div id="bagian-bawah" class="flex-1 flex flex-col justify-center px-4 pb-4">
 
-      // baca jawaban sepotong demi sepotong (streaming)
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        log.textContent += decoder.decode(value, { stream: true });
-      }
-      log.textContent += "\n\n";
-    }
+        <!-- Sambutan: hanya tampil sebelum percakapan dimulai -->
+        <section id="sambutan" class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-wide text-[#244B38]">
+                TERRA
+            </h1>
+            <p class="mt-3 text-base md:text-lg
+                    bg-gradient-to-r from-[#527A59] to-[#B66B3C]
+                    bg-clip-text text-transparent">
+                Siap membantu kamu bersiaga. Apa yang ingin kamu ketahui hari ini?
+            </p>
+        </section>
 
-    document.getElementById("kirim").onclick = kirim;
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") kirim(); });
-  </script>
+        <!-- Kolom input berbentuk pill -->
+        <div class="w-full max-w-3xl mx-auto flex items-center gap-2 bg-white border border-[#D8DFD2] rounded-full pl-6 pr-2 py-2 shadow-sm transition focus-within:border-[#527A59] focus-within:ring-2 focus-within:ring-[#527A59]/30">
+
+            <input
+                id="pesan"
+                type="text"
+                placeholder="Tanya TERRA..."
+                autocomplete="off"
+                class="flex-1 min-w-0 bg-transparent outline-none py-2 placeholder:text-gray-400"
+            >
+
+            <button
+                id="kirim"
+                aria-label="Kirim pesan"
+                class="shrink-0 w-11 h-11 rounded-full bg-[#244B38] hover:bg-[#527A59] text-white grid place-items-center transition-colors">
+                <!-- Ikon panah ke atas -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                     stroke-linejoin="round" class="w-5 h-5">
+                    <path d="M12 19V5" />
+                    <path d="M5 12l7-7 7 7" />
+                </svg>
+            </button>
+
+        </div>
+
+        <p class="mt-3 text-center text-xs bg-gradient-to-r from-[#294B38] to-[#98704D]
+                    bg-clip-text text-transparent"
+                    >
+            TERRA adalah alat edukasi,bukan sumber peringatan dini resmi. Dalam keadaan darurat, segera hubungi 112.
+        </p>
+
+    </div>
+
+    <script>
+        const sessionId = crypto.randomUUID();
+        const log = document.getElementById("log");
+        const input = document.getElementById("pesan");
+
+        // Elemen baru untuk mengatur tampilan
+        const areaChat = document.getElementById("area-chat");
+        const sambutan = document.getElementById("sambutan");
+        const bagianBawah = document.getElementById("bagian-bawah");
+
+        // Mengubah tampilan dari "layar sambutan" ke "mode percakapan"
+        function mulaiPercakapan() {
+            areaChat.classList.remove("hidden");                    // munculkan area chat
+            sambutan.classList.add("hidden");                       // sembunyikan sambutan
+            bagianBawah.classList.remove("flex-1", "justify-center"); // input turun ke bawah
+        }
+
+        // Menggulir area chat ke pesan paling bawah
+        function gulirKeBawah() {
+            areaChat.scrollTop = areaChat.scrollHeight;
+        }
+
+        // Membuat satu bubble pesan, lalu mengembalikannya agar bisa diisi lagi
+        function tambahBubble(pengirim, teks) {
+            const bubble = document.createElement("div");
+
+            if (pengirim === "user") {
+                // Bubble pengguna: kanan, hijau tua
+                bubble.className =
+                    "self-end max-w-[85%] md:max-w-[75%] bg-[#244B38] text-white " +
+                    "px-4 py-3 rounded-2xl rounded-br-md whitespace-pre-wrap leading-relaxed";
+            } else {
+                // Bubble TERRA: kiri, putih
+                bubble.className =
+                    "self-start max-w-[85%] md:max-w-[75%] bg-white border border-[#E3E7DC] " +
+                    "px-4 py-3 rounded-2xl rounded-bl-md whitespace-pre-wrap leading-relaxed shadow-sm";
+            }
+
+            bubble.textContent = teks;
+            log.appendChild(bubble);
+            gulirKeBawah();
+            return bubble;
+        }
+
+        async function kirim() {
+            const pesan = input.value.trim();
+            if (!pesan) return;
+            input.value = "";
+
+            mulaiPercakapan();
+            tambahBubble("user", pesan);
+
+            // Bubble TERRA dibuat dulu dengan teks sementara
+            const bubbleAI = tambahBubble("ai", "TERRA sedang mengetik...");
+            bubbleAI.classList.add("animate-pulse", "italic");
+            let potonganPertama = true;
+
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId, message: pesan }),
+            });
+
+
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder();
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+
+                        // Saat potongan jawaban pertama datang
+                        if (potonganPertama) {
+                            bubbleAI.textContent = "";
+                            bubbleAI.classList.remove("animate-pulse", "italic");
+                            potonganPertama = false;
+                        }
+
+                        const teks = decoder.decode(value, { stream: true });
+
+                        // Efek pengetikan bertahap
+                        for (const karakter of teks) {
+                            bubbleAI.textContent += karakter;
+                            await new Promise(resolve => setTimeout(resolve, 15));
+                        }
+
+                        gulirKeBawah();
+                    }
+
+// Membaca sisa karakter dari decoder
+const sisaTeks = decoder.decode();
+bubbleAI.textContent += sisaTeks;
+
+gulirKeBawah();
+
+        }
+
+        document.getElementById("kirim").onclick = kirim;
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") kirim(); });
+    </script>
 </body>
 </html>
