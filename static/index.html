@@ -51,7 +51,17 @@
 
 <!-- h-dvh + flex flex-col: halaman setinggi layar, isinya disusun dari atas ke bawah -->
 <body class="bg-cream text-forest h-dvh flex flex-col">
-
+    <!-- ========== WATERMARK AVATAR TIM ========== -->
+    <img
+        src="AvatarTim.png"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        class="fixed top-4 right-5 z-[50] w-12 md:w-32 lg:w-40 h-auto object-contain
+               opacity-40 md:opacity-50 drop-shadow-sm
+               pointer-events-none select-none"
+    >
+    
     <!-- ========== AREA PERCAKAPAN ========== -->
     <!-- Tersembunyi (hidden) sampai pesan pertama dikirim -->
     <main id="area-chat" class="hidden flex-1 overflow-y-auto">
@@ -103,15 +113,15 @@
             <input
                 id="pesan"
                 type="text"
-                placeholder="Tanya TERRA..."
+                placeholder="Tanya Terra..."
                 autocomplete="off"
-                class="flex-1 min-w-0 bg-transparent outline-none py-2 text-base text-forest placeholder:text-forest/40"
+                class="flex-1 min-w-0 bg-transparent outline-none py-2 text-base text-forest placeholder:text-forest/40 disabled:cursor-not-allowed"
             >
 
             <button
                 id="kirim"
                 aria-label="Kirim pesan"
-                class="shrink-0 w-11 h-11 rounded-full bg-forest hover:bg-terracotta active:scale-95 text-cream grid place-items-center transition">
+                class="shrink-0 w-11 h-11 rounded-full bg-forest hover:bg-terracotta active:scale-95 text-cream grid place-items-center transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#244B38]">
                 <!-- Ikon panah ke atas -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -124,7 +134,7 @@
         </div>
 
         <p class="mx-auto mt-3 max-w-xl text-center text-xs leading-relaxed text-forest/60">
-            TERRA adalah alat edukasi, bukan sumber peringatan dini resmi. Dalam keadaan darurat, segera hubungi
+            Terra adalah alat edukasi, bukan sumber peringatan dini resmi. Dalam keadaan darurat, segera hubungi
             <span class="font-semibold text-terracotta">
             <a href="https://callcenter112.semarangkota.go.id/" class="underline">112</a>
             </span>
@@ -193,7 +203,7 @@
             // Dari main: avatar
             const avatar = document.createElement("img");
             avatar.src = pengirim === "user" ? "User.png" : "Terra.png";
-            avatar.alt = pengirim === "user" ? "Kamu" : "TERRA";
+            avatar.alt = pengirim === "user" ? "Kamu" : "Terra";
             avatar.className =
                 "w-10 h-10 shrink-0 rounded-full object-cover bg-sage/30 border-2 border-white shadow";
 
@@ -220,56 +230,74 @@
             return bubble;
         }
 
+                // Penanda: apakah TERRA sedang menjawab?
+        let sedangMenjawab = false;
+        const tombolKirim = document.getElementById("kirim");
+
+        // Mengunci / membuka kolom input dan tombol kirim
+        function kunciInput(kunci) {
+            sedangMenjawab = kunci;
+            input.disabled = kunci;
+            tombolKirim.disabled = kunci;
+            input.placeholder = kunci ? "Terra sedang menjawab..." : "Tanya Terra...";
+            if (!kunci) input.focus();
+        }
+
         async function kirim() {
+            if (sedangMenjawab) return;      // tolak jika TERRA belum selesai
             const pesan = input.value.trim();
             if (!pesan) return;
             input.value = "";
 
+            kunciInput(true);
             mulaiPercakapan();
             tambahBubble("user", pesan);
 
-            // Bubble TERRA dibuat dulu dengan teks sementara
-            const bubbleAI = tambahBubble("ai", "TERRA sedang mengetik...");
+            const bubbleAI = tambahBubble("ai", "Terra sedang mengetik...");
             bubbleAI.classList.add("animate-pulse", "italic");
             let potonganPertama = true;
-            let teksLengkap = "";   // menampung seluruh jawaban yang sudah datang
+            let teksLengkap = "";
 
-            const res = await fetch("/api/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: pesan }),
-            });
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: sessionId, message: pesan }),
+                });
+                if (!res.ok) throw new Error("Server error " + res.status);
 
-            const reader = res.body.getReader();
-            const decoder = new TextDecoder();
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
 
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
 
-                // Saat potongan jawaban pertama datang
-                if (potonganPertama) {
-                    bubbleAI.textContent = "";
-                    bubbleAI.classList.remove("animate-pulse", "italic");
-                    potonganPertama = false;
+                    if (potonganPertama) {
+                        bubbleAI.textContent = "";
+                        bubbleAI.classList.remove("animate-pulse", "italic");
+                        potonganPertama = false;
+                    }
+
+                    const teks = decoder.decode(value, { stream: true });
+                    for (const karakter of teks) {
+                        teksLengkap += karakter;
+                        tampilkanMarkdown(bubbleAI, teksLengkap);
+                        await new Promise(resolve => setTimeout(resolve, 15));
+                    }
+                    gulirKeBawah();
                 }
 
-                const teks = decoder.decode(value, { stream: true });
-
-                // Efek pengetikan bertahap, sambil tetap menampilkan Markdown
-                for (const karakter of teks) {
-                    teksLengkap += karakter;
-                    tampilkanMarkdown(bubbleAI, teksLengkap);
-                    await new Promise(resolve => setTimeout(resolve, 15));
-                }
-
+                teksLengkap += decoder.decode();
+                tampilkanMarkdown(bubbleAI, teksLengkap);
+            } catch (err) {
+                console.error(err);
+                bubbleAI.classList.remove("animate-pulse", "italic");
+                bubbleAI.textContent = "Maaf, terjadi gangguan. Silakan coba lagi.";
+            } finally {
                 gulirKeBawah();
+                kunciInput(false);           // selalu dibuka kembali, termasuk saat error
             }
-
-            // Membaca sisa karakter dari decoder
-            teksLengkap += decoder.decode();
-            tampilkanMarkdown(bubbleAI, teksLengkap);
-            gulirKeBawah();
         }
 
         document.getElementById("kirim").onclick = kirim;

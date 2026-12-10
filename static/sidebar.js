@@ -69,9 +69,10 @@ const IKON = {
 
 // ====== KIRIM QUICK PROMPT ======
 function kirimQuickPrompt(teks) {
+  if (sedangMenjawab) return;   // tunggu TERRA selesai menjawab
   const input = document.getElementById("pesan");
   input.value = teks;
-  kirim(); // fungsi kirim dari index.html
+  kirim();
 }
 
 // ====== MEMBUAT SIDEBAR + JENDELA TENTANG ======
@@ -125,7 +126,7 @@ function buatSidebar() {
           class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-[#3B4A40]
                  hover:bg-[#F3F0E5] hover:text-[#244B38] transition-colors">
           ${IKON.info}
-          <span>Tentang TERRA</span>
+          <span>Tentang Terra AI</span>
         </button>
       </div>
     </aside>
@@ -145,7 +146,7 @@ function buatSidebar() {
         <div class="flex items-center gap-3 mb-4">
           <img src="Terra.png" alt="TERRA" class="w-12 h-12 rounded-full object-cover bg-[#E3E7DC]">
           <div>
-            <h2 id="judulTentang" class="text-lg font-semibold text-[#244B38]">Tentang TERRA</h2>
+            <h2 id="judulTentang" class="text-lg font-semibold text-[#244B38]">Tentang Terra AI</h2>
             <p class="text-xs text-gray-500">Asisten Siaga Bencana</p>
           </div>
         </div>
