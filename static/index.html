@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terra AI</title>
 
-  <!-- Tailwind (untuk tampilan baru) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <!-- Dari main: mengubah Markdown jadi HTML + membersihkannya agar aman -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+  <!-- Menghubungkan ke Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
   <style>
     /* Merapikan hasil Markdown di dalam bubble TERRA */
@@ -199,5 +199,7 @@
         document.getElementById("kirim").onclick = kirim;
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") kirim(); });
     </script>
+
+    <script src="sidebar.js"></script>
 </body>
 </html>
